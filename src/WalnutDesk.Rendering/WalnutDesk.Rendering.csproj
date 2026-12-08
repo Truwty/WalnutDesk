@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>WalnutDesk.Rendering</RootNamespace>
+    <AssemblyName>WalnutDesk.Rendering</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WalnutDesk.Core\WalnutDesk.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="WalnutDesk.Core.Tests" />
+    <InternalsVisibleTo Include="WalnutDesk.WindowsInterop.Tests" />
+    <InternalsVisibleTo Include="WalnutDesk.Integration.Tests" />
+  </ItemGroup>
+
+</Project>

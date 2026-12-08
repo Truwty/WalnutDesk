@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Builds one test project's sources together with the small xUnit stand-in in this folder, so that they can be run where NuGet is not reachable:
+      use tools/OfflineTestRunner with the property TestProject set to the test project's name, for example WalnutDesk.Core.Tests
+    The tests are written for the real xUnit (tests/*/*.csproj); this is only a way to run them offline.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <TestProject Condition="'$(TestProject)' == ''">WalnutDesk.Core.Tests</TestProject>
+    <AssemblyName>$(TestProject)</AssemblyName>
+    <RootNamespace>$(TestProject)</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <StartupObject>OfflineTestRunner.Runner</StartupObject>
+    <WalnutStrict>false</WalnutStrict>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="XunitShim.cs;Runner.cs" />
+    <Compile Include="..\..\tests\$(TestProject)\**\*.cs" Exclude="..\..\tests\$(TestProject)\obj\**;..\..\tests\$(TestProject)\bin\**" />
+    <Compile Include="..\..\tests\WalnutDesk.TestSupport\**\*.cs" Condition="'$(TestProject)' != 'WalnutDesk.TestSupport'" Exclude="..\..\tests\WalnutDesk.TestSupport\obj\**;..\..\tests\WalnutDesk.TestSupport\bin\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WalnutDesk.Core\WalnutDesk.Core.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.Settings\WalnutDesk.Settings.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.Rendering\WalnutDesk.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.Components\WalnutDesk.Components.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.Desktop\WalnutDesk.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.WindowsInterop\WalnutDesk.WindowsInterop.csproj" />
+  </ItemGroup>
+
+</Project>

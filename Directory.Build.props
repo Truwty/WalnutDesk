@@ -1,0 +1,30 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)Branding.props" />
+
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <Version>$(BrandVersion)</Version>
+    <Company>$(BrandCompany)</Company>
+    <Product>$(BrandProductName)</Product>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Projects that call Windows APIs use this target. On a machine that is not Windows the build is checked with -p:WalnutWindowsTfm=net10.0. -->
+    <WalnutWindowsTfm Condition="'$(WalnutWindowsTfm)' == ''">net10.0-windows</WalnutWindowsTfm>
+  </PropertyGroup>
+
+  <!-- Warnings are errors for the shipped code (not for the tests). -->
+  <PropertyGroup Condition="'$(WalnutStrict)' != 'false'">
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>NU1701</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);CA1416;CA1510;CA1805;CA1822;CA1850;CA1859;CA1861;CA1860;CA1851;CA2263;IDE0079;CS1591;CA1310;CA1311;CA1304;CA1305;CA1307;CA1309;CA1308;CA1865;CA1866;CA1867;CA1847;CA1845;CA1846</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,13 @@
+<Project>
+  <!-- The product's name, in one place. Code reads these through Branding.cs (generated from this file at build time). -->
+  <PropertyGroup>
+    <BrandProductName>Walnut Desk for Windows</BrandProductName>
+    <BrandShortName>Walnut Desk</BrandShortName>
+    <BrandExeName>WalnutDesk</BrandExeName>
+    <BrandDataFolder>WalnutDesk</BrandDataFolder>
+    <BrandVersion>0.1.0</BrandVersion>
+    <BrandAppId>{3F6A9C2E-7D41-4B58-A0E3-91C5D2B7E864}</BrandAppId>
+    <BrandInstanceName>WalnutDesk.SingleInstance.v1</BrandInstanceName>
+    <BrandCompany>Walnut Desk contributors</BrandCompany>
+  </PropertyGroup>
+</Project>

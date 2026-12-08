@@ -1,0 +1,100 @@
+# STATUS: written without access to GitHub or to Windows; it has never been run. Read it before you trust it.
+#
+# Builds the Windows packages on a GitHub-hosted Windows machine, with the repository's own scripts, so that nobody needs the .NET SDK or a Windows
+# build machine of their own. What it makes, as downloadable "artifacts" on the run's page:
+#   * windows-packages    the portable zip and the per-user setup zip from scripts\package.ps1: self-contained, so they carry their own .NET runtime
+#                         and the official WalnutDesk.exe (Microsoft's launcher), and need nothing installed
+#   * windows-test-results  the xUnit results from scripts\test.ps1 (the first run of the tests on real xUnit and real Windows)
+#   * windows-setup-exe   only if the optional installer job works (Inno Setup, from the Chocolatey package; its script has never been compiled)
+# The three jobs are independent: a failing one does not stop the others from leaving their files.
+#
+# How to start it: put this repository on GitHub, open the Actions tab, choose "Windows build", then "Run workflow". It also runs when a tag
+# beginning with v is pushed. Nothing here is signed, and nothing is published anywhere: the files stay on the run's page, private to the repository.
+name: Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    name: Packages (portable zip and setup zip)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build the packages
+        shell: powershell
+        run: ./scripts/package.ps1 -SkipSetupExe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-packages
+          path: |
+            artifacts/package/*.zip
+            artifacts/package/SHA256SUMS.txt
+          if-no-files-found: error
+
+  tests:
+    name: Tests (xUnit)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Run the three test projects
+        shell: powershell
+        run: ./scripts/test.ps1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-test-results
+          path: artifacts/test-results/*.trx
+          if-no-files-found: warn
+
+  installer:
+    name: Setup program (optional, Inno Setup)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Inno Setup
+        shell: powershell
+        run: choco install innosetup --no-progress -y
+
+      - name: Build the setup program
+        shell: powershell
+        run: ./scripts/package.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-setup-exe
+          path: artifacts/package/*-setup.exe
+          if-no-files-found: error

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(WalnutWindowsTfm)</TargetFramework>
+    <RootNamespace>WalnutDesk.App</RootNamespace>
+    <AssemblyName>$(BrandExeName)</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\icons\WalnutDesk.ico</ApplicationIcon>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishSingleFile Condition="'$(PublishSingleFile)' == ''">false</PublishSingleFile>
+    <RuntimeIdentifier Condition="'$(OS)' == 'Windows_NT' And '$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <SelfContained Condition="'$(SelfContained)' == ''">false</SelfContained>
+    <!-- A computer that has a newer .NET runtime than 10 but not 10 itself may run the program (only matters for a build that does not carry its own runtime). -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <!-- A machine that is not Windows can compile the program but cannot make the Windows launcher (apphost). -->
+  <PropertyGroup Condition="'$(OS)' != 'Windows_NT'">
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WalnutDesk.Core\WalnutDesk.Core.csproj" />
+    <ProjectReference Include="..\WalnutDesk.Settings\WalnutDesk.Settings.csproj" />
+    <ProjectReference Include="..\WalnutDesk.Rendering\WalnutDesk.Rendering.csproj" />
+    <ProjectReference Include="..\WalnutDesk.Components\WalnutDesk.Components.csproj" />
+    <ProjectReference Include="..\WalnutDesk.Desktop\WalnutDesk.Desktop.csproj" />
+    <ProjectReference Include="..\WalnutDesk.WindowsInterop\WalnutDesk.WindowsInterop.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\assets\icons\WalnutDesk.ico" Link="assets\icons\WalnutDesk.ico" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\assets\icons\WalnutDesk.ico')" />
+  </ItemGroup>
+
+</Project>

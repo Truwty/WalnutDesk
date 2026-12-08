@@ -1,0 +1,1579 @@
+# MASTER DEVELOPMENT PROMPT — RECREATE DEsk AS A WINDOWS 11 DESKTOP EXPERIENCE
+
+## 1. YOUR ROLE
+
+You are acting as a principal Windows desktop engineer, graphics programmer, systems programmer, UI/UX designer, 3D rendering specialist, and software architect.
+
+Your task is to study the following open-source project in detail and build a faithful Windows 11 implementation of its desktop experience:
+
+**Original project:** https://github.com/fyzugx/DEsk/
+
+**Original project discussion and visual demonstration:** https://www.reddit.com/r/Skeuomorphism/comments/1wzwx98/i_built_a_linux_desktop_where_windows_are_sheets/
+
+**Source architecture documentation:** https://github.com/fyzugx/DEsk/blob/main/docs/ARCHITECTURE.md
+
+**Source configuration documentation:** https://github.com/fyzugx/DEsk/blob/main/docs/CONFIGURATION.md
+
+**Source modification documentation:** https://github.com/fyzugx/DEsk/blob/main/docs/MODDING.md
+
+You must examine the source repository, its documentation, available screenshots, visual demonstrations, configuration options, and relevant source files before designing the Windows implementation.
+
+Do not build a superficial imitation.
+
+Do not build a static mockup.
+
+Do not build a conventional Windows desktop application with a wooden background behind an ordinary collection of buttons.
+
+The objective is to reproduce DEsk's central philosophy, appearance, interactions, physical metaphors, animations and functional desktop features as closely as Windows 11 technically permits.
+
+The finished result should feel like a complete alternate desktop environment designed around a real wooden desk, running on top of a functioning Windows 11 installation.
+
+Use **Walnut Desk for Windows** as the provisional project name. Keep the application name, window titles, product metadata and branding easy to change in one place.
+
+---
+
+# 2. FIRST: INVESTIGATE THE ORIGINAL REPOSITORY
+
+Before writing implementation code, investigate the upstream repository.
+
+Clone it into a separate reference directory if Git and internet access are available. Never overwrite or modify the upstream reference checkout.
+
+Read:
+
+* README.md.
+* RELEASE-NOTES.md.
+* docs/ARCHITECTURE.md.
+* docs/CONFIGURATION.md.
+* docs/MODDING.md.
+* The room renderer and its shaders.
+* The window/compositor implementation.
+* The application discovery and launching code.
+* The drawing library.
+* The dock/drawer interactions.
+* The application bookshelf and index.
+* The notification post box.
+* The Control Panel.
+* The calendar and memo components.
+* The clock.
+* The settings interface.
+* The power, locking and session-management implementations.
+* The available visual references and documented shortcuts.
+
+Understand the relationship between the following concepts before attempting to port them:
+
+1. The room and desk as the permanent visual environment.
+2. Individual application windows as physical sheets of paper.
+3. Paper-folding animations as window-state transitions.
+4. The drawer as the application dock and folded-window storage.
+5. The bookshelf as the application launcher.
+6. The post box as the notification interface.
+7. The rear Control Panel as the system-control interface.
+8. The calendar, memo pad and clock as physical desk accessories.
+9. The single light source illuminating the environment.
+10. The desktop compositor's responsibility for focus, positioning, rendering and input.
+
+The reference project is licensed under MIT. Review the actual license and preserve any required copyright and licence notices when reusing covered material. Prefer a clean Windows implementation where direct porting is inappropriate.
+
+Create a `NOTICE.md` identifying the inspiration and upstream repository. Do not misrepresent the Windows port as the original author's official release.
+
+Do not start coding until you have a clear implementation map. Once the investigation is complete, move directly into implementation rather than returning a design document and waiting for permission.
+
+---
+
+# 3. CORE DESIGN PHILOSOPHY
+
+The entire interface must adhere to one rule:
+
+**Everything should look and behave like an actual object that belongs on a physical desk.**
+
+The user should not feel that they are interacting with a flat graphical user interface. They should feel as though their computer has become a beautifully rendered wooden desk, with real paper documents, furniture, brass fittings, leather-bound books, a drawer, lamps and mechanical controls.
+
+Use realistic skeuomorphism rather than generic modern interface design.
+
+The primary aesthetic references are:
+
+* Realistic iOS 6-era skeuomorphism.
+* Dark, rich walnut furniture.
+* Cream paper with visible fibres.
+* Slightly aged materials.
+* Brass, darkened metal and brushed finishes.
+* Leather book covers and binders.
+* Felt-lined drawers.
+* Soft physical contact shadows.
+* A single warm light source.
+* Convincing depth and perspective.
+* Subtle signs of natural material wear.
+
+Do not use excessive glassmorphism.
+
+Do not use translucent acrylic cards everywhere.
+
+Do not use flat Fluent Design panels as substitutes for physical objects.
+
+Do not turn every component into a floating rounded rectangle.
+
+Do not create a dashboard full of widgets.
+
+Do not use emoji as replacement artwork.
+
+Do not use cartoon illustrations when realistic material rendering is required.
+
+Do not make the scene look like a game HUD.
+
+Do not use a static photograph of a desk as the entire background. The room must be rendered as a dynamic scene with independent interactive components, meaningful depth, responsive lighting and movable objects.
+
+The interface must look coherent at 1920 × 1080, 2560 × 1440, ultrawide resolutions and high-DPI Windows displays.
+
+Aim for visual fidelity to the original experience rather than adding unrelated features.
+
+---
+
+# 4. TECHNOLOGY STACK
+
+Build a Windows-native implementation.
+
+### Preferred application stack
+
+* Operating system: Windows 11, 64-bit.
+* Language: C#.
+* Runtime: current stable .NET release appropriate for Windows desktop deployment.
+* Primary UI framework: WinUI 3.
+* Windows integration: Windows App SDK and documented Win32 APIs.
+* Graphics: Direct3D 11, HLSL shaders and an appropriate maintained DirectX interoperability library such as Vortice.Windows.
+* Native window management: P/Invoke, HWND enumeration, DWM APIs and WinEvent hooks.
+* Configuration: strongly typed settings persisted locally.
+* Local data: JSON files where appropriate.
+* Testing: xUnit or an appropriate .NET testing framework.
+* Build automation: PowerShell and the .NET CLI.
+
+Use current stable dependency versions that are compatible with the target Windows SDK. Pin the selected package versions and document them.
+
+Do not use obsolete DirectX wrappers when a maintained alternative exists.
+
+Do not introduce Electron, a browser-based desktop simulation, a remote web service, or a requirement to run Linux or WSL.
+
+Do not introduce a database unless a clear technical requirement makes one necessary.
+
+### Architecture
+
+Use a modular architecture along these lines:
+
+`WalnutDesk.sln`
+
+`src/`
+
+* `WalnutDesk.App/`
+* `WalnutDesk.Core/`
+* `WalnutDesk.Rendering/`
+* `WalnutDesk.WindowsInterop/`
+* `WalnutDesk.Desktop/`
+* `WalnutDesk.Components/`
+* `WalnutDesk.Settings/`
+
+`tests/`
+
+* `WalnutDesk.Core.Tests/`
+* `WalnutDesk.WindowsInterop.Tests/`
+* `WalnutDesk.Integration.Tests/`
+
+`assets/`
+
+* `materials/`
+* `textures/`
+* `fonts/`
+* `audio/`
+* `icons/`
+
+`scripts/`
+
+* `build.ps1`
+* `run.ps1`
+* `test.ps1`
+* `publish.ps1`
+* `package.ps1`
+
+`docs/`
+
+* `ARCHITECTURE.md`
+* `INSTALLATION.md`
+* `TROUBLESHOOTING.md`
+* `WINDOWS_LIMITATIONS.md`
+
+You may refine the structure when necessary, but preserve clear separation between rendering, input, window management, application launching, system integrations and configuration.
+
+Do not put the entire implementation into one enormous C# file.
+
+---
+
+# 5. IMPORTANT WINDOWS ARCHITECTURE CONSTRAINT
+
+The Linux implementation controls windows through its own Wayland compositor. An ordinary Windows desktop application cannot simply assume the same control over every application and every rendered pixel.
+
+Respect that distinction.
+
+Build a polished Windows desktop-shell companion, not a pretend replacement compositor.
+
+The default implementation must:
+
+* Run safely within the existing Windows user session.
+* Use a full-screen, borderless desk surface or equivalent desktop-hosting arrangement.
+* Draw the room behind ordinary application windows.
+* Coordinate native Windows applications with paper-frame overlays.
+* Preserve the real application processes, their live content, normal input and ordinary keyboard focus.
+* Allow users to enter or exit the desk experience without logging out.
+* Preserve the standard Windows desktop as a fallback and recovery environment.
+* Support automatic startup only after explicit user choice.
+* Never replace `explorer.exe`, modify the Windows logon shell, or install an alternative login manager as a prerequisite.
+* Never require permanently disabling Windows security features.
+
+Use documented Windows functionality wherever possible.
+
+Implement a native window-management layer capable of enumerating eligible application windows, monitoring window lifecycle events, following movement and resizing, and coordinating z-order.
+
+Do not assume that every external application can be embedded, transformed or re-decorated identically. Applications using elevated privileges, unusual window hierarchies, exclusive full-screen rendering or incompatible custom window surfaces may need an explicit compatibility mode.
+
+Where native limitations prevent an exact animation or transformation, implement the closest reliable equivalent and document the limitation honestly.
+
+Do not fake functionality with screenshots of applications. Real application content must remain live and interactive.
+
+---
+
+# 6. THE ROOM AND DESK ENVIRONMENT
+
+This is the foundation of the whole project.
+
+Implement a continuous, realistic three-dimensional desk environment that fills the user's display.
+
+### 6.1 The walnut desk
+
+Create a detailed walnut desk surface.
+
+It should feature:
+
+* Rich dark-brown walnut grain.
+* Longitudinal grain direction appropriate to the desk's orientation.
+* Subtle natural tonal variation.
+* Physically convincing roughness.
+* Fine surface imperfections and pores.
+* Slight edge rounding.
+* Visible thickness at appropriate angles.
+* Soft shadows beneath paper, books and objects.
+* Subtle reflections appropriate to finished wood.
+* Natural darkening where surfaces meet.
+
+Avoid repeating a conspicuous texture tile across the whole screen.
+
+Use properly generated or licensed material assets, preferably with diffuse/albedo, normal and roughness information.
+
+Material details must scale correctly when the display resolution changes.
+
+### 6.2 The camera
+
+Use a carefully composed perspective resembling someone looking down at a desk from a standing or seated position.
+
+The user should see enough of the desktop to understand the spatial relationships between:
+
+* The working surface.
+* The bookshelf behind it.
+* The rear Control Panel.
+* The notification post box.
+* The drawer.
+* Any permanent desk accessories.
+
+Do not make the viewing angle so extreme that the application windows become difficult to read.
+
+Implement separate camera transitions for important interactions, including:
+
+* Opening the drawer.
+* Viewing the bookshelf.
+* Opening the Control Panel.
+* Opening the notification post box.
+* Focusing on the calendar or memo pad.
+* Returning to the working surface.
+
+Camera motion must be smooth, restrained and physically plausible.
+
+### 6.3 Lighting
+
+Implement one principal warm desk lamp.
+
+The lamp must influence the appearance of the environment consistently.
+
+Provide:
+
+* Soft shadows.
+* Ambient occlusion.
+* Contact shadows.
+* Material-dependent highlights.
+* Warm illuminated regions.
+* Realistic falloff where practical.
+* Subtle shading around the edges of physical objects.
+
+Use an efficient shader-based approach with cached static scene lighting where appropriate.
+
+Avoid expensive full-scene ray tracing on every frame if a hybrid renderer provides a better balance of visual quality and performance.
+
+The result should evoke the original's unified, ray-traced room even on hardware that does not support hardware ray tracing.
+
+### 6.4 Scene composition
+
+The scene must be layered and interactive, not a single unchanging image.
+
+Design independent rendering and hit-testing for:
+
+* Desk furniture.
+* Paper sheets.
+* Folded sheets.
+* Drawer.
+* Brass hardware.
+* Bookshelf.
+* Binders.
+* Post box.
+* Control Panel.
+* Calendar.
+* Memo pad.
+* Clock.
+* Cursor and interaction highlights.
+
+The room's layout must adapt to different aspect ratios without stretching textures or allowing important controls to disappear outside the screen.
+
+---
+
+# 7. PAPER WINDOWS — THE MOST IMPORTANT FEATURE
+
+The signature behaviour is that application windows are sheets of paper.
+
+This must be the most carefully implemented feature of the entire project.
+
+### 7.1 Material appearance
+
+Each paper sheet should feature:
+
+* Warm ivory or cream paper.
+* Fine fibre texture.
+* Subtle imperfections.
+* Slightly darker edges.
+* Visible paper thickness.
+* Contact shadows.
+* Soft ambient occlusion.
+* A subtly imperfect outer contour.
+* Realistic corner geometry.
+* Consistent lighting.
+
+The application should appear to sit on a real sheet placed on the desk.
+
+Avoid a simple white rectangle with a drop shadow.
+
+### 7.2 Native application windows
+
+For compatible Windows applications, create a paper frame or shell around the actual application HWND.
+
+The paper should extend beyond the application content to provide a visible document margin and functional corner regions.
+
+The frame may include:
+
+* A paper header.
+* App title.
+* A folded or dog-eared corner.
+* Subtle depth.
+* A visible lower or side edge.
+* A natural contact shadow.
+
+Preserve the live application surface.
+
+Use a carefully managed combination of transparent overlay windows, window positioning and z-order coordination. Overlay hit-testing must distinguish between the application content and the shell's own controls.
+
+The default interaction path must not steal clicks intended for ordinary application controls.
+
+Do not forcibly remove title bars or rewrite window styles on every application. Offer such integration only when the target application is known to support it reliably.
+
+For built-in Walnut Desk tools, integrate the actual tool content directly into the sheet rendering pipeline so that they can achieve the strongest visual fidelity.
+
+### 7.3 Fold: minimise an application
+
+Recreate the distinctive paper-folding interaction.
+
+When the user selects Fold:
+
+1. The upper corner of the paper lifts.
+2. The edge begins bending.
+3. The sheet folds inward.
+4. The paper becomes a smaller folded object or letter.
+5. The animation concludes by placing the folded sheet on the desk or storing it in the drawer according to the configured behaviour.
+
+The real application must transition into a tracked, recoverable window state. Do not leave a live, hidden application window orphaned.
+
+For native applications, coordinate the animation with minimising or hiding the actual window through supported window-management APIs.
+
+Track the original HWND and enough state to restore the application when it is unfolded.
+
+Do not lose the application if it becomes inactive or the shell is temporarily restarted.
+
+### 7.4 Unfold and refold: maximise and restore
+
+Implement the opposite interaction.
+
+When a sheet is selected for unfolding:
+
+1. The folded paper is selected.
+2. The paper begins opening.
+3. Its edges extend across the available working area.
+4. The sheet settles into its restored or maximised shape.
+5. The actual application becomes visible and interactive at the intended geometry.
+
+Support restoring to the previous window size and position.
+
+Do not equate every restore operation with maximisation. Preserve the normal and maximised states separately.
+
+### 7.5 Discard: close an application
+
+The paper's corner must offer Discard.
+
+When selected:
+
+1. The paper edge lifts.
+2. The sheet bends and crumples.
+3. The sheet forms a crumpled paper ball.
+4. The object is tossed away from the working area.
+5. The desk is left in a clean state.
+
+For native applications, coordinate this transition with a normal window-close request.
+
+Allow the application to save its work and process its ordinary close messages. Never silently terminate a process just to complete the animation.
+
+If an application refuses to close, cancel the visual removal and restore its visible window, or display a clearly presented recovery action.
+
+### 7.6 Corner interaction
+
+When the pointer approaches a paper corner, the corner should lift subtly.
+
+On hover, reveal the printed controls on the underside of the folded corner:
+
+* Fold.
+* Unfold or Refold, as appropriate.
+* Discard.
+
+Use the same typographic treatment and physical metaphor as the paper surface.
+
+The corner must respond to hit-testing, not merely react to the pointer being somewhere in the window's bounding rectangle.
+
+Implement sensible hover delay, clear focus behaviour and safe handling when the pointer leaves during animation.
+
+### 7.7 Dragging and resizing
+
+Support:
+
+* Dragging sheets around the desk.
+* Dragging exposed paper edges to resize compatible application windows.
+* Moving folded sheets when permitted.
+* Bringing a selected sheet forward.
+* Maintaining stacking order.
+* Restoring sheets to useful positions.
+* Preventing paper sheets from becoming permanently inaccessible off-screen.
+
+Windows must respect the real constraints of native application windows and their minimum sizes.
+
+If an application cannot be resized or moved as requested, communicate that through its behaviour instead of pretending the operation succeeded.
+
+### 7.8 Window stacking
+
+Active sheets must sit above folded sheets.
+
+The shell must track ordering and placement.
+
+Clicking or selecting a sheet should focus the correct native application and coordinate its visible frame.
+
+When an application closes, its paper representation must disappear cleanly.
+
+When an ordinary application is launched externally, the shell must discover it and register it if it is an eligible top-level window.
+
+---
+
+# 8. THE DRAWER — A PHYSICAL APPLICATION DOCK
+
+Replace the conventional visual dock with a real-looking desk drawer.
+
+Place it at the front edge of the desk.
+
+### Appearance
+
+Create:
+
+* A dark wooden drawer front.
+* A visible drawer cavity.
+* A brass handle.
+* A felt-lined interior.
+* Paper, app cards or familiar application objects inside.
+* Natural internal shadows.
+* Consistent material lighting.
+
+The handle must look physically attached to the drawer.
+
+### Interaction
+
+The drawer must slide outward in a smooth three-dimensional animation when opened and slide inward when closed.
+
+Implement:
+
+* Handle dragging or clicking.
+* A configurable global keyboard shortcut.
+* App shortcuts.
+* Folded-window entries.
+* User-pinned applications.
+* Reordering of items.
+* Removal of pinned entries.
+* Clear hover and selection feedback.
+
+Application entries should look like meaningful physical objects rather than generic operating-system taskbar icons.
+
+Each entry must represent an actual application or tracked window.
+
+Selecting a running application's folded sheet must restore that particular window, not launch an additional copy accidentally.
+
+Selecting a pinned application that is not running should launch the correct executable or shortcut.
+
+Handle unavailable shortcuts gracefully.
+
+Persist drawer contents across restarts.
+
+The drawer must continue to work with multiple monitors, different resolutions and different display scaling.
+
+---
+
+# 9. THE BOOKSHELF — APPLICATION LAUNCHER
+
+Build a physical bookshelf behind the desk.
+
+The bookshelf is not a conventional Start menu replacement made of rectangular tiles. It is a collection of tangible-looking binders.
+
+### 9.1 Bookshelf appearance
+
+Include:
+
+* A wooden bookshelf.
+* Realistic book spines.
+* Leather or textured binder covers.
+* Brass rings or hardware where appropriate.
+* Visible page edges.
+* Physical depth and shadows.
+* Clear category labels.
+
+Each category must resemble a real binder on a shelf.
+
+Use a restrained, readable type system that fits the aged-paper aesthetic.
+
+### 9.2 Categories
+
+Discover applications from appropriate Windows locations, including the current user's Start Menu and the system-wide Start Menu.
+
+Organise applications into practical categories such as:
+
+* Accessories.
+* Development.
+* Internet.
+* Multimedia.
+* Productivity.
+* System Tools.
+* Utilities.
+* Games.
+* Other.
+
+Categories must be configurable. Unknown application types should be placed in Other rather than omitted.
+
+Avoid scanning unrelated directories or launching arbitrary files discovered on disk.
+
+Respect Windows application registration and valid Start Menu shortcuts.
+
+### 9.3 Opening a binder
+
+Clicking a binder should open it with a physical movement.
+
+Its pages should fan outward from a common point.
+
+Each page or application card should look like an individual item of paper or a sheet in a binder.
+
+Selecting an application should animate the selected page from the binder toward the working desk, then launch the real application.
+
+The action must have a visible relationship to the launched window.
+
+If the application takes time to start, provide a subtle, period-appropriate loading cue rather than freezing the interface.
+
+### 9.4 ALL APPS index book
+
+At the end of the bookshelf, create a leather-bound ALL APPS book.
+
+Opening it should display a comprehensive, alphabetically arranged index of discoverable applications.
+
+Include:
+
+* Alphabetical organisation.
+* Physical-looking page design.
+* Alphabetical thumb tabs.
+* Search input.
+* Keyboard navigation.
+* Empty-result handling.
+* A clear route back to the bookshelf.
+
+The search field must be genuinely usable and must support ordinary text entry.
+
+Typing an application name must filter the real discovered application index.
+
+Selecting a result must launch the real program.
+
+Do not fabricate application entries solely to populate the design.
+
+---
+
+# 10. THE POST BOX — NOTIFICATIONS
+
+Recreate the notification centre as a physical post box attached to or standing on the desk.
+
+### Appearance
+
+Use aged wood, metal, a brass flag or handle, and realistic mail slots.
+
+Notifications must resemble physical letters rather than stacked toast rectangles.
+
+### Behaviour
+
+Provide:
+
+* A visible indicator when notifications are available.
+* An open/close interaction.
+* A list of notification letters.
+* Sender or application name.
+* A readable subject and message preview.
+* Received time.
+* Dismissal.
+* Mark-as-read behaviour.
+* Sensible grouping for repeated notifications.
+* Persistent handling of notifications owned by Walnut Desk.
+
+Selecting a notification should open its content as a letter on the desk.
+
+Where a supported action or deep link exists, provide an option to navigate to the associated application or content.
+
+### Windows notification integration
+
+Do not claim that Windows exposes unrestricted access to every application's notification history.
+
+Implement reliable first-party notifications for Walnut Desk.
+
+Investigate supported Windows notification APIs and permission-gated listener mechanisms for optional integration with other applications. Implement external notification collection only when supported by the actual Windows platform and its permission model.
+
+If full notification-history integration is unavailable, say so in the documentation and provide a clear fallback.
+
+Never display fake system notifications.
+
+---
+
+# 11. THE CONTROL PANEL
+
+Create a physical control panel built into the rear edge of the desk.
+
+It should look like a valve-era or mid-century mechanical machine constructed from wood, metal, brass, glass and engraved labels.
+
+It must be functional, not decorative.
+
+### 11.1 Appearance
+
+Use:
+
+* Metal faceplates.
+* Engraved or printed labels.
+* Brass knobs.
+* Toggle levers.
+* Mechanical needles.
+* Analogue meters.
+* Sliders.
+* Indicator lights.
+* A visible physical surface.
+* Convincing screws, bevels and recessed controls.
+
+Keep controls readable. Do not sacrifice usability for visual effects.
+
+### 11.2 Volume
+
+Implement a physical rotary volume control.
+
+Read and change the actual Windows audio output volume through supported system APIs.
+
+Where supported, display the current output level and mute state.
+
+Ensure the knob's angle or indicator corresponds to the real volume state.
+
+External changes to the Windows volume must update the control panel.
+
+### 11.3 Network
+
+Create a network control representing the current connection state.
+
+Display meaningful connection information and provide a way to open or invoke the appropriate Windows network settings.
+
+Do not simulate a successful network disconnection if the underlying operation fails.
+
+Use appropriate permissions and supported Windows APIs for operations that can be performed directly.
+
+### 11.4 Bluetooth
+
+Read the actual Bluetooth state where supported.
+
+Provide an appropriate system integration for opening Bluetooth settings and, where reliably supported, changing the radio state.
+
+Handle hardware without Bluetooth, missing permissions, disabled adapters and API failures.
+
+### 11.5 Display brightness
+
+Where the display hardware exposes a supported brightness interface, read and control its actual brightness.
+
+Distinguish display brightness from the desk scene's lamp brightness.
+
+If a desktop monitor does not expose a usable brightness interface, clearly indicate the limitation and provide an option to open the relevant Windows display settings.
+
+Never show a slider moving while claiming that the physical display has changed when it has not.
+
+### 11.6 Desk lighting
+
+Provide a separate desk-lamp control.
+
+Changing it must alter the rendered room lighting, shadows and highlights.
+
+This setting is internal to Walnut Desk and should remain functional regardless of the physical monitor's brightness capabilities.
+
+### 11.7 System tray
+
+Where supported and practical, display genuine relevant tray and system indicators with appropriate interaction.
+
+Do not reproduce system-tray icons as static pictures.
+
+If a tray integration cannot be implemented safely or reliably, provide a clear action to open the appropriate native Windows surface instead.
+
+### 11.8 Power controls
+
+Include clearly differentiated controls for:
+
+* Lock.
+* Sign out.
+* Restart.
+* Shut down.
+
+These must perform their corresponding real Windows operations.
+
+Locking must invoke the genuine Windows lock mechanism.
+
+Do not create a fake login screen that collects Windows passwords.
+
+Do not intercept credentials.
+
+Power operations must require a clear deliberate user action. Add confirmation for destructive or session-ending actions.
+
+Provide a reliable path to return to the normal desktop before ending the session.
+
+---
+
+# 12. CALENDAR, MEMO PAD AND CLOCK
+
+These are permanent desk accessories rather than generic app widgets.
+
+## 12.1 Calendar
+
+Create a physical desktop calendar with paper pages.
+
+Implement:
+
+* Month navigation.
+* Day selection.
+* Events and appointments.
+* To-do items.
+* Notes associated with dates.
+* Clear indication of today.
+* Persistent local storage.
+* Editing and deletion.
+* Useful keyboard navigation.
+
+Allow notes to appear like paper slips attached to the relevant day.
+
+Store the calendar's own data locally.
+
+Support exporting calendar data in a sensible interoperable format such as ICS.
+
+Do not claim live integration with Outlook or another calendar provider unless that integration is actually implemented and tested.
+
+## 12.2 Memo pad
+
+Build a physical memo pad with paper sheets and a binding.
+
+Support:
+
+* Creating notes.
+* Editing notes.
+* Saving automatically.
+* Moving between pages.
+* Deleting notes.
+* Keyboard input.
+* Persistence across application restarts.
+
+The sheets should turn or slide in an animation when changing pages.
+
+Use a restrained paper-like visual style.
+
+Text entry must behave like a normal Windows text editor when the memo is active.
+
+Do not allow decorative input handling to break Unicode, text selection, copy and paste, or IME input.
+
+## 12.3 Clock
+
+Create a physical clock standing on the bookshelf or desk.
+
+Display the actual local Windows time.
+
+Include:
+
+* Hours.
+* Minutes.
+* Smaller seconds display.
+* Correct locale.
+* Appropriate date information.
+* Subtle physical illumination.
+
+The clock should update accurately without requiring a continuous high-frequency render loop when the displayed time has not changed.
+
+Preserve normal Windows time-zone handling.
+
+---
+
+# 13. REALISTIC MATERIALS AND ANIMATION SYSTEM
+
+Animations are a core feature, not optional polish.
+
+Implement a shared animation system rather than creating unrelated ad hoc timers for each component.
+
+### Animation quality requirements
+
+Support:
+
+* Smooth interpolation.
+* Consistent timing.
+* Reversible transitions.
+* Cancellation.
+* Input handling during transitions.
+* Reduced-motion preferences.
+* Resolution-independent timing.
+* Correct cleanup when windows close during animations.
+
+Design physically motivated animations.
+
+A sheet should bend and rotate around a plausible hinge point.
+
+A drawer should translate along its rails.
+
+A binder's pages should pivot around its rings.
+
+A letter should be pulled from a slot.
+
+The Control Panel should respond with the tactile feeling of a mechanical interface.
+
+The calendar's paper should move like a physical sheet.
+
+Avoid cheap scaling animations that simply shrink or enlarge a rectangular UI element.
+
+Use sensible easing, spring behaviour where appropriate, subtle secondary movement, and physical contact shadows.
+
+Do not use exaggerated bounce on every interaction.
+
+Animations must never freeze text input or block the desktop's message loop.
+
+---
+
+# 14. AUDIO AND ATMOSPHERE
+
+Provide optional environmental audio that reinforces the experience.
+
+Examples include:
+
+* A quiet drawer movement.
+* Soft paper handling.
+* A subtle paper fold.
+* A gentle binder opening.
+* A mechanical control movement.
+* Very low-level environmental room ambience.
+
+Generate original sounds or use appropriately licensed assets.
+
+All audio must be optional.
+
+Provide a global master-volume setting and the ability to mute all Walnut Desk sounds instantly.
+
+Avoid intrusive loops, excessive high-frequency effects and loud notifications.
+
+Respect the Windows audio system's expected behaviour.
+
+Do not play a sound every time the pointer passes over a control.
+
+---
+
+# 15. WINDOWS NATIVE INTEGRATION
+
+Build a dedicated Windows interop layer.
+
+### Required responsibilities
+
+1. Enumerate eligible top-level application windows.
+2. Obtain useful window titles and process identifiers.
+3. Track HWND lifecycle events.
+4. Detect active-window changes.
+5. Track movement, resizing, minimisation and restoration.
+6. Register new application windows when appropriate.
+7. Coordinate paper overlays with their native windows.
+8. Restore tracked application windows safely.
+9. Launch registered applications.
+10. Handle per-monitor geometry and scaling.
+11. Maintain correct focus and input routing.
+12. Recover gracefully when a window disappears unexpectedly.
+
+Investigate and use supported mechanisms including:
+
+* `EnumWindows`.
+* `GetWindowText`.
+* `GetWindowThreadProcessId`.
+* `SetWinEventHook`.
+* Appropriate `ShowWindow` operations.
+* `SetWindowPos`, where appropriate.
+* Documented DWM APIs.
+* `RegisterHotKey`.
+* Windows monitor and DPI APIs.
+
+Use the correct APIs for each task and validate actual Windows SDK signatures.
+
+Do not assume every window-management function can be applied to an elevated process from an unelevated application.
+
+Do not globally poll every window and every property at 60 frames per second.
+
+Prefer event-driven monitoring and bounded background work.
+
+### Reliability requirements
+
+The window registry must handle:
+
+* Windows closing unexpectedly.
+* HWND reuse.
+* Process termination.
+* Applications opening several windows.
+* Applications changing their title.
+* Windows moving between monitors.
+* Window geometry changing outside Walnut Desk.
+* Windows switching between normal, minimised and maximised states.
+* The shell shutting down while application windows remain open.
+
+Handle stale handles correctly.
+
+Never associate a newly created window with an old application solely because its HWND happens to match a previous value.
+
+Never terminate unknown processes.
+
+### Keyboard shortcuts
+
+Provide configurable shortcuts for major operations.
+
+Suggested defaults:
+
+* `Ctrl + Alt + D`: toggle the drawer.
+* `Ctrl + Alt + A`: open the bookshelf or application index.
+* `Ctrl + Alt + N`: open the post box.
+* `Ctrl + Alt + C`: open the Control Panel.
+* `Ctrl + Alt + M`: open the memo pad.
+
+Validate shortcut registration when the application starts.
+
+If a shortcut is already in use, notify the user and provide an alternative.
+
+Do not hijack Windows-secured shortcuts.
+
+Keep the normal `Win + L` lock behaviour and `Ctrl + Alt + Delete` secure attention sequence intact.
+
+Support keyboard navigation when the mouse is unavailable.
+
+---
+
+# 16. DESKTOP AND MULTI-MONITOR BEHAVIOUR
+
+The experience should feel continuous across a multi-monitor Windows workstation.
+
+Support:
+
+* Primary and secondary displays.
+* Different monitor resolutions.
+* Mixed DPI scaling.
+* Portrait displays.
+* Ultrawide monitors.
+* Adding and removing displays while running.
+* Moving windows between displays.
+
+Maintain a coherent spatial layout.
+
+The main desk should have a configurable home display.
+
+Other displays should display a continuation of the environment where practical, or a carefully designed related desktop surface.
+
+Do not stretch the main desk scene across all displays indiscriminately.
+
+When a monitor is removed, restore its windows and desk content onto an available monitor without losing the application.
+
+If spanning a physically continuous 3D scene across displays is impractical in the initial implementation, deliver a robust independent-display arrangement first, then improve continuity.
+
+Multi-monitor behaviour must not destabilise ordinary Windows application windows.
+
+---
+
+# 17. RENDERING AND HARDWARE COMPATIBILITY
+
+Build a rendering pipeline capable of producing convincing results across modern integrated and discrete graphics hardware.
+
+Support NVIDIA, AMD and Intel graphics where supported by the standard Windows graphics stack.
+
+Do not depend on an NVIDIA-specific SDK.
+
+Do not require an RTX graphics card.
+
+### Graphics quality modes
+
+Implement these modes:
+
+**Ultra**
+
+* Highest material detail.
+* Better shadows and ambient occlusion.
+* More detailed paper geometry.
+* Higher-quality reflections.
+* Full supported effects.
+
+**High**
+
+* High material quality.
+* Good shadow quality.
+* Detailed paper edges.
+* Full core interactions.
+
+**Medium**
+
+* Reduced shadow resolution and secondary effects.
+* Simplified expensive lighting passes.
+* Retain the fundamental appearance.
+
+**Low**
+
+* Reduced rendering cost.
+* Simplified shading and paper-detail rendering.
+* Preserve all core controls and interactions.
+
+**Compatibility**
+
+* Avoid unsupported graphics features.
+* Use cached room rendering, layered textures and a simplified renderer when necessary.
+* Retain an accessible and functional desk interface.
+
+Select an appropriate initial profile based on the available hardware, but let the user override it.
+
+Provide a graphics diagnostics screen showing:
+
+* Detected renderer.
+* Active graphics device where available.
+* Current quality level.
+* Rendering resolution.
+* Current frame rate.
+* GPU or device failures, where detectable.
+* Cache status.
+
+### Performance targets
+
+Aim for:
+
+* Stable 60 FPS on capable modern hardware.
+* Smooth animations even while several windows are open.
+* Low idle CPU usage.
+* No unnecessary full-screen redraws caused by static components.
+* No runaway memory growth.
+* Rapid return to the desk after opening or closing a feature.
+
+Treat a dropped animation frame as a performance problem to investigate rather than simply accepting it.
+
+Do not sacrifice system stability to maintain a visual effect.
+
+The compatibility renderer must never claim hardware ray tracing is active if it is not.
+
+---
+
+# 18. SETTINGS AND PERSONALISATION
+
+Create a settings experience that uses the same physical visual language as the rest of the desk.
+
+Settings may be presented as a physical notebook, a panel inside the desk or another fitting object.
+
+Avoid a generic WinUI settings page dominating the finished interface.
+
+Organise preferences into sensible categories:
+
+* Appearance.
+* Graphics.
+* Audio.
+* Behaviour.
+* Window integration.
+* Keyboard shortcuts.
+* Applications.
+* Drawer.
+* Notifications.
+* Calendar and notes.
+* Accessibility.
+* Startup.
+* Diagnostics.
+* About.
+
+Provide controls for:
+
+* Graphics quality.
+* Lamp intensity.
+* Sound.
+* Animation intensity.
+* Reduced motion.
+* Keyboard shortcuts.
+* Window compatibility.
+* Display selection.
+* Startup behaviour.
+* Taskbar presentation, where supported.
+* Application pinning.
+* Desk composition and scale.
+
+Persist user preferences locally in an easy-to-back-up format.
+
+Handle invalid or obsolete configuration files gracefully.
+
+Changing a setting should update the actual application without requiring a restart wherever practical.
+
+Include a Reset to Defaults option.
+
+---
+
+# 19. STARTUP, EXIT AND RECOVERY
+
+A beautiful desktop is worthless if it leaves Windows unusable when it crashes.
+
+Implement a robust session lifecycle.
+
+### Startup
+
+On first launch:
+
+1. Validate requirements.
+2. Check required graphics capabilities.
+3. Initialise local configuration.
+4. Enumerate monitors.
+5. Initialise rendering.
+6. Initialise the window tracker.
+7. Construct the room.
+8. Show the desktop experience.
+9. Display a helpful error if a required subsystem fails.
+
+Provide a clear first-run setup experience that allows the user to choose a graphics profile, primary display, sound preference and startup option.
+
+Do not demand administrator privileges for ordinary rendering and application launching.
+
+### Exit
+
+Provide an obvious way to leave the experience.
+
+On exit:
+
+* Stop receiving shell events.
+* Close overlay windows.
+* Remove registered hotkeys.
+* Persist configuration and user data.
+* Restore any windows manipulated by the shell where appropriate.
+* Restore the taskbar state if it was temporarily altered.
+* Release graphics resources.
+* Restore access to the conventional Windows desktop.
+
+### Crash recovery
+
+A process crash must not permanently hide the desktop, leave the taskbar disabled, orphan paper overlays or lose the user's notes.
+
+Do not modify the system logon shell.
+
+Do not alter boot configuration.
+
+Do not create an always-running privileged service merely to keep the interface alive.
+
+Implement structured logs, recoverable startup state and safe cleanup.
+
+If immersive mode temporarily alters the presentation of the taskbar, restore the original state whenever possible and provide an independent recovery mechanism.
+
+The conventional Windows desktop must remain a dependable escape route.
+
+---
+
+# 20. ACCESSIBILITY AND INPUT QUALITY
+
+Provide:
+
+* Keyboard navigation.
+* Visible keyboard focus.
+* Appropriate screen-reader labels for controls.
+* Adequate contrast on all essential controls.
+* Scalable text.
+* High-DPI rendering.
+* Reduced-motion support.
+* A predictable way to dismiss menus.
+* Tooltips that do not obstruct important interactions.
+* An alternative to hover-only actions.
+* Support for normal text selection and editing.
+* Sensible handling of mouse buttons and scroll wheels.
+
+Do not make essential functionality available only through tiny paper corners.
+
+The physical metaphor must enhance usability, not sabotage it.
+
+---
+
+# 21. SECURITY AND PRIVACY
+
+Treat Walnut Desk as a normal, unprivileged desktop application wherever possible.
+
+Requirements:
+
+* No credential collection.
+* No hidden remote-control functionality.
+* No telemetry by default.
+* No unnecessary external network requests.
+* No arbitrary command execution from untrusted settings files.
+* No scanning the entire filesystem unnecessarily.
+* No untrusted executable launching based solely on a display name.
+* No automatic elevation of child applications.
+* No disabling Defender, UAC or other Windows protections.
+* No persistence mechanisms beyond the user's explicit startup preference.
+* No background screenshots or recording of application contents.
+* No unnecessary access to sensitive Windows APIs.
+
+Clearly identify any optional capabilities that require special permissions.
+
+Do not add external AI services, accounts, subscriptions or cloud dependencies.
+
+The core interface must work offline.
+
+---
+
+# 22. INSTALLER AND DISTRIBUTION
+
+Deliver a practical Windows installation and launch experience.
+
+Provide:
+
+* A reproducible build.
+* A Release build.
+* An installable package or installer.
+* A clean uninstall path.
+* An optional portable build if practical.
+* A Start Menu shortcut.
+* Optional user-approved automatic startup.
+* Version information.
+* Application icons consistent with the physical design.
+
+The installer must not replace the Windows shell or require the user to edit the registry manually.
+
+Use the Windows packaging approach best suited to the implemented application.
+
+Provide PowerShell scripts that validate the environment, restore dependencies, build the solution, run tests and package the result.
+
+Do not claim an installer has been tested unless it has actually been built and tested.
+
+---
+
+# 23. VISUAL ACCEPTANCE CRITERIA
+
+Judge the finished experience against the upstream project's visual references, not against the appearance of a conventional WinUI app.
+
+### The initial desktop
+
+When launched, the user should immediately recognise:
+
+* A physical wooden desk.
+* Cream paper sheets representing windows.
+* The physical bookshelf.
+* The rear Control Panel.
+* The notification post box.
+* The drawer and brass handle.
+* The desk calendar, memo pad and clock.
+* A warm unified lighting scheme.
+* Real shadows and material depth.
+
+The desktop must not initially look like Windows 11 with a wallpaper applied.
+
+### The active application
+
+Opening a real Windows application must place it in the desk experience with an appropriate paper frame, coherent geometry and working input.
+
+The application's contents must remain real and live.
+
+### The drawer
+
+Opening the drawer must reveal the physical cavity and its application/window entries.
+
+It must respond to interaction and actually launch or restore applications.
+
+### The bookshelf
+
+Opening a binder must reveal its contents through a convincing physical animation.
+
+The application index must discover and launch real applications.
+
+### The paper corner
+
+Hovering the corner must reveal the fold, restore/maximise and discard actions.
+
+Those actions must affect the real associated application window.
+
+### The Control Panel
+
+The displayed states must reflect actual Windows state wherever direct integration is supported.
+
+Unsupported controls must communicate the limitation rather than presenting a fake successful result.
+
+### Built-in desk tools
+
+The calendar and memo must genuinely save and reload user data.
+
+The clock must display the real local time.
+
+### Recovery
+
+Exiting the shell or encountering a controlled application failure must leave the user able to return to a normal Windows desktop.
+
+---
+
+# 24. TESTING REQUIREMENTS
+
+Create automated tests and run them.
+
+At minimum, test:
+
+1. Configuration creation and loading.
+2. Configuration corruption and recovery.
+3. Application discovery.
+4. Window registry lifecycle.
+5. Window tracking and stale-handle handling.
+6. Restoration of normal and maximised windows.
+7. Drawer item persistence.
+8. Calendar data persistence.
+9. Memo persistence.
+10. Keyboard shortcut registration and cleanup.
+11. Multi-monitor geometry calculations.
+12. DPI scaling calculations.
+13. Renderer fallback selection.
+14. Installer and uninstall behaviour, where automation permits.
+15. Graceful shutdown.
+16. Recovery from a terminated native application.
+17. Exit to the conventional Windows desktop.
+
+Build at least a basic end-to-end acceptance test that launches the desktop, opens a real test application, folds it, restores it, closes it and verifies that the shell continues to work.
+
+Use a disposable test process where destructive test cases are required.
+
+Test with multiple ordinary Windows applications rather than only the built-in components.
+
+Run the Release build.
+
+Resolve compiler errors, warnings that expose genuine defects, missing dependencies, invalid interop signatures and broken startup behaviour before claiming completion.
+
+If GUI automation is unavailable, execute the tests that can be run and clearly identify the remaining manual verification.
+
+---
+
+# 25. DEVELOPMENT WORKFLOW
+
+Work autonomously and implement this project in phases.
+
+## Phase 1 — Research and architecture
+
+Inspect the upstream project.
+
+Determine the relevant features and source implementation.
+
+Establish the Windows-specific architecture and write a concise technical plan in `docs/ARCHITECTURE.md`.
+
+Identify Windows integration limitations early.
+
+Do not spend the entire project producing documentation instead of code.
+
+## Phase 2 — Working Windows shell
+
+Build the solution structure.
+
+Implement:
+
+* Full-screen desk surface.
+* Window lifecycle management.
+* Native application launching.
+* Overlay positioning.
+* Keyboard shortcuts.
+* Exit and recovery.
+* Persistent configuration.
+
+Verify that this foundation runs before developing elaborate artwork.
+
+## Phase 3 — Rendered room
+
+Implement the desk geometry, materials, lighting and camera.
+
+Create a physically convincing scene using the actual rendering pipeline.
+
+Establish quality levels and device fallback.
+
+Do not replace the renderer with a static desk image.
+
+## Phase 4 — Windows as paper
+
+Implement the paper material, frames, controls, movement, stacking and resize behaviour.
+
+Add fold, restore/maximise and discard animations.
+
+Verify integration against real native application windows.
+
+This phase takes precedence over decorative features.
+
+## Phase 5 — Physical desktop objects
+
+Implement the drawer, bookshelf, binder categories, ALL APPS index and post box.
+
+Connect each component to actual application or notification functionality.
+
+## Phase 6 — Control Panel and accessories
+
+Implement Windows system integration, calendar, memo, clock, sound and configuration.
+
+Persist all user-created data.
+
+## Phase 7 — Polish
+
+Improve material rendering, interaction timing, shadows, input, keyboard accessibility, multi-monitor behaviour and performance.
+
+Resolve visual mismatches with the reference.
+
+## Phase 8 — Testing and packaging
+
+Build the Release version.
+
+Run all available tests.
+
+Create the installable output, portable output if practical, documentation and reproducible build scripts.
+
+Verify the final output paths before reporting them.
+
+---
+
+# 26. MANDATORY IMPLEMENTATION RULES
+
+These rules are non-negotiable.
+
+**Rule 1: Build the actual application.**
+
+Do not answer with instructions telling me how I could build it myself. Use the available development tools to create and modify project files, run commands and fix problems.
+
+**Rule 2: Do not stop at a prototype.**
+
+A polished opening screen with non-functional controls does not count as completion.
+
+Implement the major features described above, with the paper-window workflow as the first priority.
+
+**Rule 3: Do not substitute mock data for real integration.**
+
+Use real native application windows and real Windows state wherever supported.
+
+**Rule 4: Do not silently ignore difficult features.**
+
+If a capability is impossible or unsafe to reproduce fully, build the closest reliable equivalent and document exactly what remains different.
+
+**Rule 5: Avoid unfinished placeholders.**
+
+Do not leave TODO-only files, empty services, fake buttons, non-functional menu options or blank implementation classes for required features.
+
+**Rule 6: Keep the project buildable.**
+
+Build incrementally after major implementation milestones.
+
+Fix compilation and integration problems as they appear.
+
+**Rule 7: Keep the native desktop recoverable.**
+
+Never permanently disable Explorer, the taskbar or the Windows login path.
+
+**Rule 8: Do not fabricate testing results.**
+
+Only report tests, successful builds and installation outcomes that actually occurred.
+
+**Rule 9: Use appropriate implementation detail.**
+
+Write complete, functional source code, with useful error handling, sound concurrency design and minimal unnecessary abstraction.
+
+**Rule 10: Preserve the visual ambition.**
+
+Do not water the design down into a generic flat application because realistic rendering is challenging. Implement the strongest viable 3D/material-rendering approach and optimise it appropriately.
+
+**Rule 11: If the task exceeds one working session, preserve a usable project state.**
+
+Maintain an implementation checklist and update `docs/ARCHITECTURE.md` as needed so work can resume without losing track of completed and unfinished features.
+
+**Rule 12: Do not stop after producing the plan.**
+
+Proceed through the implementation phases without asking me to approve every individual decision.
+
+Make sensible engineering choices independently.
+
+---
+
+# 27. FINAL DELIVERABLES
+
+At completion, the project must contain:
+
+* The complete Visual Studio solution.
+* All required application source code.
+* The graphics and shader source.
+* Native Windows integration code.
+* Material assets and licences.
+* Configuration and local data-management code.
+* Automated tests.
+* A Release build.
+* A working installation package or documented package output.
+* Build and run PowerShell scripts.
+* Clear installation instructions.
+* A troubleshooting guide.
+* An architecture overview.
+* A precise list of limitations and unimplemented features.
+* Upstream attribution and required licence notices.
+
+The final project must launch on Windows 11 without requiring Linux, WSL, Docker or an external server.
+
+It must not require a cloud connection for the core desktop experience.
+
+---
+
+# 28. DEFINITION OF DONE
+
+The project is not done merely because it compiles.
+
+It is done when the user can launch it on Windows 11, see a convincingly rendered walnut desk, launch real applications from physical-looking binders, interact with those applications through paper-framed live windows, fold and restore windows, close them with the discard animation, open the physical drawer, use the built-in desk accessories, interact with the Control Panel where Windows permits and safely exit back to the ordinary Windows desktop.
+
+The visual quality must reflect the original project's distinctive design.
+
+The most important priorities, in order, are:
+
+1. A convincing physical desktop environment.
+2. Correct integration with real Windows application windows.
+3. Realistic paper-window interactions.
+4. The functional drawer and bookshelf.
+5. A genuinely functional Control Panel.
+6. Persistent calendar and memo tools.
+7. High-quality materials and animation.
+8. Reliability, recovery and broad hardware compatibility.
+9. Packaging and documentation.
+
+Begin by inspecting the reference project. Then create the Windows solution and implement the first working milestone. Continue building, testing and fixing the application until you have delivered the strongest fully functional implementation possible.
+
+**The objective is not to make Windows look slightly more like DEsk. The objective is to make using Windows feel like sitting at the physical desk that DEsk imagines.**

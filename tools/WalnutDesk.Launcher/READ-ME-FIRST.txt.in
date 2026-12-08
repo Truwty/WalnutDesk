@@ -1,0 +1,97 @@
+@PRODUCT@ - TEST BUILD @VERSION@ (64-bit)
+============================================================
+
+PLEASE READ THIS FIRST: THIS BUILD HAS NEVER BEEN RUN ON WINDOWS.
+
+It was made and tested on a Linux computer, against a pretend Windows. Everything that touches the real
+desktop (the paper frames around your windows, the shortcut keys, the tray icon, the sound, the power
+buttons...) has been compiled and checked only against that pretend Windows. You may be the first person
+to see it on a real PC, so expect to find bugs. It does not replace Windows' desktop, taskbar or Explorer,
+and the ways back to the normal desktop are listed below.
+
+
+WHAT YOU NEED
+
+  * Windows 11, 64-bit (Intel or AMD).
+  * The ".NET 10 Runtime", 64-bit. It is free, from Microsoft, and about 30 MB:
+        https://dotnet.microsoft.com/download/dotnet/10.0
+    Choose ".NET Runtime", then Windows, then the x64 installer. Or, in a Terminal:
+        winget install Microsoft.DotNet.Runtime.10
+    If it is missing, @EXE@.exe says so in a message box and changes nothing.
+
+
+HOW TO START
+
+  1. Unpack ALL of this zip into a folder of your own, for example C:\Users\<you>\@EXE@.
+     Do not run it from inside the zip.
+  2. Open the folder @EXE@-@VERSION@-win-x64-test-build in it and double-click @EXE@.exe.
+  3. Windows will probably say "Windows protected your PC" or "Unknown publisher". This file is not signed
+     (signing needs a paid certificate). Choose "More info", then "Run anyway", but only if you trust
+     where you got this zip.
+     If Windows Security (or another antivirus program) blocks or removes the file instead, do NOT turn the
+     antivirus off. A program that nobody has signed or seen before is sometimes treated that way. Leave it
+     blocked, and make the program from the source instead (README.md in the WalnutDesk-source-for-GitHub folder, "Getting an EXE").
+
+  The desk then draws a walnut desk behind your windows, and ordinary windows get a sheet of paper around them.
+
+
+GETTING BACK TO THE NORMAL DESKTOP
+
+  It never replaces the Windows desktop, so the way out is always there. Each of these is stronger than the one before:
+
+  - Escape, if the desk is in front of everything: it goes behind your windows.
+  - The icon in the notification area (it may be under the ^ arrow): "Put the desk away", or "Quit".
+    "Unfold all my windows" brings back a window that is still folded (folding only minimises a window).
+  - In a terminal in this folder:   @EXE@.exe --restore-windows
+    It brings back windows the desk folded, and works even if the desk will not start.
+  - Last resort: Task Manager > Details > @EXE@.exe > End task. Nothing is lost: the next start (or
+    --restore-windows) brings back anything that was folded.
+  - Signing out and in always gives you the plain desktop. The program starts with Windows only if you
+    turn that on in its settings.
+
+
+WHERE ITS THINGS ARE KEPT
+
+  Because the file "portable.flag" is in this folder, ALL settings, notes and logs are kept in a folder called
+  WalnutDeskData next to @EXE@.exe. Delete this whole folder to remove everything. The program makes no network
+  connections and sends nothing anywhere.
+
+
+IF SOMETHING GOES WRONG
+
+  Please keep the log file (WalnutDeskData\logs\@EXE@.log, and any older ones beside it) and tell me what you
+  did and what you saw.
+  TROUBLESHOOTING.md in this folder says what else helps. You would have to send the log yourself;
+  nothing is sent for you.
+
+
+WHAT @EXE@.exe IS IN THIS ZIP
+
+  A small launcher (about 220 KB) that hands @EXE@.dll to the .NET runtime, the way Microsoft's own launcher
+  does. It was built from tools\WalnutDesk.Launcher in the project's source with a cross-compiler, because the
+  official launcher comes in a package that the Linux computer this was made on could not get. Its source is
+  short and plain; docs\ARCHITECTURE.md in the source says what it was and was not tested against.
+  A build made on Windows (scripts\package.ps1, or the GitHub workflow in the source) carries Microsoft's
+  own launcher and its own copy of .NET, so it needs nothing installed. Prefer that one when you can make it.
+
+
+WHAT IS DIFFERENT FROM THE ZIP YOU HAD BEFORE (if you had one)
+
+  * The drawer, the bookcase, the post box and the Control Panel are now solid 3D objects, with depth and real
+    shadows. Your processor draws them in the background a few seconds after the desk starts (a second or two for
+    each one), so a panel shows a flat drawing until its picture is ready. With "Compatibility" graphics, or with
+    Windows high contrast on, they stay flat on purpose. Settings > Diagnostics has a "3D furniture" line that says
+    what happened. The drawer and the bookcase are made of the wood chosen in Settings > Appearance.
+  * The paper's Fold / Unfold / Discard strip no longer lies over a program's own minimise, maximise and close
+    buttons: it sits in the paper's margin above the window, or along the window's lower right when there is no room
+    above, and not at all on a window too short for it. If it still covers a button, please tell me which program,
+    how big the window was and what the screen's scaling is set to.
+  * The calendar, memo pad, clock, settings notebook and welcome sheet are still flat paper.
+
+
+The files here: LICENSE, NOTICE.md (where this comes from: an unofficial Windows port of DEsk by fyzugx, MIT),
+LICENSES\DEsk-MIT.txt (DEsk's own licence, word for word, kept with this program), INSTALLATION.md,
+TROUBLESHOOTING.md, WINDOWS_LIMITATIONS.md.
+
+Beside this folder in the zip there is a second one, WalnutDesk-source-for-GitHub: the whole project as it is to be
+uploaded to GitHub. Its README.md shows the pictures and videos. You do not need it to run the program.

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A small disposable program with one ordinary window, for the acceptance walk in scripts/acceptance.ps1. It is not part of the product and is never installed.
+    It is built for plain net10.0 on purpose: it only calls user32 through P/Invoke, so it compiles anywhere and runs on Windows.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>WalnutDesk.AcceptanceApp</RootNamespace>
+    <AssemblyName>WalnutDesk.AcceptanceApp</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseAppHost Condition="'$(OS)' != 'Windows_NT'">false</UseAppHost>
+  </PropertyGroup>
+
+</Project>

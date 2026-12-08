@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(WalnutWindowsTfm)</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <WalnutStrict>false</WalnutStrict>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WalnutDesk.TestSupport\WalnutDesk.TestSupport.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.Core\WalnutDesk.Core.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.Settings\WalnutDesk.Settings.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.Rendering\WalnutDesk.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.Components\WalnutDesk.Components.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.Desktop\WalnutDesk.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.WindowsInterop\WalnutDesk.WindowsInterop.csproj" />
+  </ItemGroup>
+
+</Project>

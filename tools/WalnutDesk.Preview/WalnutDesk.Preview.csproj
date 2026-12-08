@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>WalnutDesk.Preview</RootNamespace>
+    <AssemblyName>WalnutDesk.Preview</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WalnutDesk.Core\WalnutDesk.Core.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.Settings\WalnutDesk.Settings.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.Rendering\WalnutDesk.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.Components\WalnutDesk.Components.csproj" />
+    <ProjectReference Include="..\..\src\WalnutDesk.Desktop\WalnutDesk.Desktop.csproj" />
+    <ProjectReference Include="..\..\tests\WalnutDesk.TestSupport\WalnutDesk.TestSupport.csproj" />
+  </ItemGroup>
+
+</Project>
