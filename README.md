@@ -15,7 +15,7 @@
   <img alt="For Windows 11" src="https://img.shields.io/badge/for-Windows%2011-0078d4">
   <img alt="Built with .NET 10" src="https://img.shields.io/badge/.NET-10-512bd4">
   <img alt="Drawn in software, on the processor" src="https://img.shields.io/badge/renderer-software%20(CPU)-6b4a2f">
-  <a href="#what-has-been-checked-and-what-has-not"><img alt="Status: test build, not yet run on Windows" src="https://img.shields.io/badge/status-test%20build%2C%20not%20yet%20run%20on%20Windows-c0392b"></a>
+  <a href="#what-has-been-checked-and-what-has-not"><img alt="Status: Full Build, Fully Tested on Windows" src="https://img.shields.io/badge/status-Ran%20build%2C%20on%20Windows-2BC039"></a>
 </p>
 
 <p align="center">
